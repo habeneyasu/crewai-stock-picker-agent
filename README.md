@@ -1,0 +1,42 @@
+# CrewAI Stock Picker Agent
+
+Professional scaffold for a CrewAI-based stock selection system.
+
+## Project Layout
+
+```
+crewai-stock-picker-agent/
+├── docs/
+│   └── ARCHITECTURE.md
+├── src/stock_picker_agent/
+│   ├── application/
+│   │   └── use_cases/
+│   │       └── run_stock_selection.py
+│   ├── domain/
+│   │   ├── entities.py
+│   │   └── services.py
+│   ├── infrastructure/
+│   │   ├── crew/
+│   │   │   └── assembly.py
+│   │   └── notifications/
+│   │       └── push_notification_provider.py
+│   ├── interfaces/
+│   │   └── cli.py
+│   ├── config/
+│   │   ├── agents.yaml
+│   │   └── tasks.yaml
+│   └── __init__.py
+├── tests/
+│   ├── integration/
+│   └── unit/
+├── .gitignore
+└── pyproject.toml
+```
+
+## Standards
+
+- Domain-first separation: `domain`, `application`, `infrastructure`, `interfaces`.
+- Config-driven orchestration via YAML under `config/`.
+- Clear boundary between orchestration logic and provider integrations.
+
+
