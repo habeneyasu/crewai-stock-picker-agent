@@ -4,7 +4,10 @@ version = "0.1.0"
 description = "Professional scaffold for a CrewAI stock picker agent."
 readme = "README.md"
 requires-python = ">=3.10,<3.13"
-dependencies = []
+dependencies = ["pyyaml>=6.0.1,<7.0.0"]
+
+[project.scripts]
+stock-picker = "stock_picker_agent.interfaces.cli:main"
 
 [build-system]
 requires = ["setuptools>=68", "wheel"]
@@ -19,3 +22,8 @@ package-dir = {"" = "src"}
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.2",
+]

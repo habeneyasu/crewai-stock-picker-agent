@@ -39,4 +39,20 @@ crewai-stock-picker-agent/
 - Config-driven orchestration via YAML under `config/`.
 - Clear boundary between orchestration logic and provider integrations.
 
+## First Implemented Features
+
+- Deterministic stock selection policy with weighted scoring.
+- YAML-based config loading for agents and tasks.
+- CLI entrypoint to run stock selection by sector.
+- Artifact generation in `output/`:
+  - `decision.json`
+  - `decision.md`
+  - `notification.log`
+
+Run locally:
+
+```bash
+python -m stock_picker_agent.interfaces.cli --sector Technology --output-dir output
+```
+
 
