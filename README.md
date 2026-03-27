@@ -42,7 +42,8 @@ crewai-stock-picker-agent/
 ## First Implemented Features
 
 - Deterministic stock selection policy with weighted scoring.
-- YAML-based config loading for agents and tasks.
+- YAML-based CrewAI assembly for agents and tasks.
+- Serper-backed ticker discovery (`SERPER_API_KEY`) with deterministic fallback.
 - CLI entrypoint to run stock selection by sector.
 - Artifact generation in `output/`:
   - `decision.json`
@@ -54,5 +55,7 @@ Run locally:
 ```bash
 python -m stock_picker_agent.interfaces.cli --sector Technology --output-dir output
 ```
+
+To enable full CrewAI execution, set `OPENAI_API_KEY`.
 
 

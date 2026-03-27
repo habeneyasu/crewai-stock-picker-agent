@@ -1,9 +1,18 @@
 # CrewAI task definitions
 tasks:
   - id: discover_trending_companies
-    description: Identify trending candidates in the target sector.
+    agent_id: trending_company_finder
+    description: >
+      Identify trending, publicly traded companies in the {sector} sector and list ticker symbols.
+    expected_output: A concise list of 3-5 candidate stock tickers in the target sector.
   - id: research_candidates
-    description: Produce high-level scores for trend, value, and risk.
+    agent_id: financial_researcher
+    description: >
+      Analyze discovered candidates and summarize qualitative trend, value, and risk observations.
+    expected_output: A short research note covering each candidate with clear pros and risks.
   - id: select_best_candidate
-    description: Choose the best candidate and persist the decision artifact.
+    agent_id: stock_picker
+    description: >
+      Choose the best candidate for investment and provide decision rationale.
+    expected_output: A final recommendation with selected ticker and rationale.
 
