@@ -1,75 +1,97 @@
 # CrewAI Stock Picker Agent
 
-Professional scaffold for a CrewAI-based stock selection system.
+Python framework project that evaluates sector candidates and produces a structured stock-picking decision using a clean architecture and CrewAI-ready orchestration.
 
-## Project Layout
+## Business Value
 
-```
-crewai-stock-picker-agent/
-├── docs/
-│   └── ARCHITECTURE.md
-├── src/stock_picker_agent/
-│   ├── application/
-│   │   └── use_cases/
-│   │       └── run_stock_selection.py
-│   ├── domain/
-│   │   ├── entities.py
-│   │   └── services.py
-│   ├── infrastructure/
-│   │   ├── crew/
-│   │   │   └── assembly.py
-│   │   └── notifications/
-│   │       └── push_notification_provider.py
-│   ├── interfaces/
-│   │   └── cli.py
-│   ├── config/
-│   │   ├── agents.yaml
-│   │   └── tasks.yaml
-│   └── __init__.py
-├── tests/
-│   ├── integration/
-│   └── unit/
-├── .gitignore
-└── pyproject.toml
-```
+- Accelerates first-pass investment screening for a target sector.
+- Standardizes decision outputs for repeatable review.
+- Supports local deterministic mode for fast iteration and demos.
+- Supports optional live discovery/orchestration for production-like workflows.
 
-## Standards
+## Capability Overview
 
-- Domain-first separation: `domain`, `application`, `infrastructure`, `interfaces`.
-- Config-driven orchestration via YAML under `config/`.
-- Clear boundary between orchestration logic and provider integrations.
- - CI: GitHub Actions runs uv sync + tests on PRs.
- - Container: Dockerfile with uv entrypoint.
+- **Stock Selection (primary)**
+  - discover sector candidates (Serper optional)
+  - score candidates via weighted policy
+  - select best candidate with rationale
+  - persist decision artifacts
+- **CrewAI Orchestration (optional)**
+  - build crew from YAML agent/task definitions
+  - kickoff CrewAI flow when enabled
 
-## First Implemented Features
+## Architecture
 
-- Deterministic stock selection policy with weighted scoring.
-- YAML-based CrewAI assembly for agents and tasks.
-- Serper-backed ticker discovery (`SERPER_API_KEY`) with deterministic fallback.
-- CLI entrypoint to run stock selection by sector.
-- Artifact generation in `output/`:
-  - `decision.json`
-  - `decision.md`
-  - `notification.log`
+- `src/stock_picker_agent/interfaces/cli.py`: CLI entrypoint and runtime flags
+- `src/stock_picker_agent/application/settings.py`: environment-driven runtime settings
+- `src/stock_picker_agent/application/use_cases/run_stock_selection.py`: workflow orchestration
+- `src/stock_picker_agent/domain/entities.py`: domain entities and validation
+- `src/stock_picker_agent/domain/services.py`: selection policy and rationale logic
+- `src/stock_picker_agent/infrastructure/crew/assembly.py`: CrewAI assembly + candidate preparation
+- `src/stock_picker_agent/infrastructure/market_data/serper_market_intelligence.py`: Serper integration
+- `src/stock_picker_agent/infrastructure/notifications/push_notification_provider.py`: notification adapter
+- `src/stock_picker_agent/config/agents.yaml`: agent definitions
+- `src/stock_picker_agent/config/tasks.yaml`: task definitions
 
-Run locally:
+## Configuration
+
+Environment variables (explicit, fail-fast when enabled):
+- `STOCK_PICKER_ENABLE_CREWAI` (default: `false`) → requires `OPENAI_API_KEY`
+- `STOCK_PICKER_ENABLE_SERPER` (default: `false`) → requires `SERPER_API_KEY`
+- `STOCK_PICKER_DEFAULT_SECTOR` (default: `Technology`)
+- `STOCK_PICKER_OUTPUT_DIR` (default: `output`)
+
+Optional provider credentials:
+- `OPENAI_API_KEY`
+- `SERPER_API_KEY`
+
+CLI flags (override env at runtime):
+- `--sector <name>`
+- `--output-dir <path>`
+- `--enable-crewai`
+- `--disable-serper`
+
+## Run with uv
 
 ```bash
-python -m stock_picker_agent.interfaces.cli --sector Technology --output-dir output
+uv sync
+uv run stock-picker --sector Technology --output-dir output
 ```
 
-To enable full CrewAI execution, set `OPENAI_API_KEY`.
+Outputs (in output dir):
+- `decision.json` (structured result)
+- `decision.md` (human-readable summary)
+- `notification.log` (notification record)
 
-Runtime flags:
+## Validation Workflow
 
-- `STOCK_PICKER_ENABLE_CREWAI=false` (default)
-- `STOCK_PICKER_ENABLE_SERPER=true` (requires `SERPER_API_KEY`)
-- `STOCK_PICKER_DEFAULT_SECTOR=Technology`
-- `STOCK_PICKER_OUTPUT_DIR=output`
+1. Run deterministic flow without external keys.
+2. Confirm `decision.json`, `decision.md`, and `notification.log` are generated.
+3. Enable Serper and re-run to validate live symbol discovery.
+4. Enable CrewAI and re-run to validate optional crew kickoff path.
+5. Run test suite:
 
-Troubleshooting:
+```bash
+uv run pytest -q
+```
 
-- No API keys: the app falls back to deterministic candidates and still produces artifacts.
-- Enable CrewAI: set `STOCK_PICKER_ENABLE_CREWAI=true` and export `OPENAI_API_KEY`.
-- Disable Serper: set `STOCK_PICKER_ENABLE_SERPER=false` or pass `--disable-serper`.
+## Security and Governance
 
+- Keep credentials in environment variables or a secrets manager.
+- Do not commit API keys to source control.
+- Use deterministic mode in restricted/offline environments.
+- Review generated decisions before any real investment action.
+
+## Project Structure
+
+```text
+src/stock_picker_agent/
+  application/
+  domain/
+  infrastructure/
+  interfaces/
+  config/
+tests/
+  unit/
+  integration/
+```
