@@ -38,6 +38,8 @@ crewai-stock-picker-agent/
 - Domain-first separation: `domain`, `application`, `infrastructure`, `interfaces`.
 - Config-driven orchestration via YAML under `config/`.
 - Clear boundary between orchestration logic and provider integrations.
+ - CI: GitHub Actions runs uv sync + tests on PRs.
+ - Container: Dockerfile with uv entrypoint.
 
 ## First Implemented Features
 
@@ -58,4 +60,16 @@ python -m stock_picker_agent.interfaces.cli --sector Technology --output-dir out
 
 To enable full CrewAI execution, set `OPENAI_API_KEY`.
 
+Runtime flags:
+
+- `STOCK_PICKER_ENABLE_CREWAI=false` (default)
+- `STOCK_PICKER_ENABLE_SERPER=true` (requires `SERPER_API_KEY`)
+- `STOCK_PICKER_DEFAULT_SECTOR=Technology`
+- `STOCK_PICKER_OUTPUT_DIR=output`
+
+Troubleshooting:
+
+- No API keys: the app falls back to deterministic candidates and still produces artifacts.
+- Enable CrewAI: set `STOCK_PICKER_ENABLE_CREWAI=true` and export `OPENAI_API_KEY`.
+- Disable Serper: set `STOCK_PICKER_ENABLE_SERPER=false` or pass `--disable-serper`.
 
