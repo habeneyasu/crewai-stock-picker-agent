@@ -1,3 +1,9 @@
-# CrewAI agent definitions placeholder
-agents: []
+# CrewAI agent definitions
+agents:
+  - id: trending_company_finder
+    role: Market Trend Finder
+  - id: financial_researcher
+    role: Financial Research Analyst
+  - id: stock_picker
+    role: Portfolio Decision Agent
 

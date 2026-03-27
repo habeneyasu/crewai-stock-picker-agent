@@ -1,3 +1,9 @@
-# CrewAI task definitions placeholder
-tasks: []
+# CrewAI task definitions
+tasks:
+  - id: discover_trending_companies
+    description: Identify trending candidates in the target sector.
+  - id: research_candidates
+    description: Produce high-level scores for trend, value, and risk.
+  - id: select_best_candidate
+    description: Choose the best candidate and persist the decision artifact.
 
