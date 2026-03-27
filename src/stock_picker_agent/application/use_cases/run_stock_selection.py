@@ -3,6 +3,7 @@
 from dataclasses import asdict
 from datetime import datetime, timezone
 import json
+import os
 from pathlib import Path
 
 from stock_picker_agent.domain.entities import SelectionDecision
@@ -20,10 +21,12 @@ def run_stock_selection(
 ) -> SelectionDecision:
     """Execute the stock selection workflow and persist artifacts."""
     output_dir.mkdir(parents=True, exist_ok=True)
-    config = CrewAssembly(project_root / "src" / "stock_picker_agent" / "config").build()
-    _ = config  # Ensures config validation/load occurs for this first feature slice.
+    assembly = CrewAssembly(project_root / "src" / "stock_picker_agent" / "config")
+    crew = assembly.build_crew()
+    if crew is not None and os.getenv("OPENAI_API_KEY"):
+        crew.kickoff(inputs={"sector": sector})
 
-    candidates = CrewAssembly.trending_candidates_for_sector(sector)
+    candidates = assembly.discover_candidates(sector)
     selected = WeightedScoreSelectionPolicy().select_best(candidates)
     decision = SelectionDecision(
         sector=sector,
